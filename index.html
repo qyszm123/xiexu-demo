@@ -834,6 +834,85 @@ html[data-theme="dark"] .side .nav-ind{background:color-mix(in srgb,var(--seed) 
   .tool-card>span:nth-child(2){flex:1;min-width:0;text-align:left}
   .tool-card>span:nth-child(2)>span{display:block;margin-top:1px}
 }
+
+/* 电脑端液态玻璃：顶栏/侧栏/卡片半透明模糊 + 高光描边，选中玻璃胶囊（手机底栏不变） */
+@media(min-width:821px){
+  body{background:
+    radial-gradient(720px 460px at 12% -6%,color-mix(in srgb,var(--seed) 20%,transparent),transparent 65%),
+    radial-gradient(640px 420px at 92% 4%,rgba(124,58,237,.14),transparent 65%),
+    radial-gradient(560px 520px at 55% 108%,rgba(14,165,183,.12),transparent 65%),
+    var(--bg);
+    background-attachment:fixed}
+  .topbar{
+    background:linear-gradient(180deg,rgba(38,58,105,.82),rgba(28,45,86,.76) 55%,rgba(34,54,95,.80));
+    -webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.05);
+    backdrop-filter:blur(20px) saturate(180%) brightness(1.05);
+    border-bottom:1px solid rgba(255,255,255,.28);
+    box-shadow:0 10px 30px -14px rgba(15,23,42,.45),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.14)}
+  .logout,.bell{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+  .logout:hover,.bell:hover{background:rgba(255,255,255,.26)}
+  .side,.panel,.metric,.tool-card,.pf-proj,.quick-row button,.search,select.sel,.chip:not(.on){
+    background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.62) 55%,rgba(255,255,255,.70));
+    -webkit-backdrop-filter:blur(18px) saturate(170%) brightness(1.04);
+    backdrop-filter:blur(18px) saturate(170%) brightness(1.04);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 14px 34px -18px rgba(15,23,42,.30),0 2px 8px rgba(15,23,42,.06),
+      inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45)}
+  .side{border-radius:16px}
+  .panel,.metric,.tool-card{border-radius:14px}
+  .side button{border-radius:11px}
+  .side button:hover{background:rgba(255,255,255,.55)}
+  .side .nav-ind{border-radius:11px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--seed) 24%,rgba(255,255,255,.62)),color-mix(in srgb,var(--seed) 15%,rgba(255,255,255,.34)));
+    border:1px solid color-mix(in srgb,var(--seed) 32%,rgba(255,255,255,.80));
+    box-shadow:inset 3px 0 0 var(--seed),inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 -8px 14px -8px color-mix(in srgb,var(--seed) 45%,transparent),
+      0 6px 16px -8px color-mix(in srgb,var(--seed) 60%,transparent)}
+  .chip{border-radius:999px}
+  .chip.on{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--seed) 88%,#fff),var(--seed) 60%,color-mix(in srgb,var(--seed) 88%,#000));
+    border:1px solid color-mix(in srgb,var(--seed) 55%,rgba(255,255,255,.85));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px -8px rgba(0,0,0,.35),
+      0 8px 18px -8px color-mix(in srgb,var(--seed) 70%,transparent)}
+  .btn:not(.ghost):not(.danger){
+    background:linear-gradient(180deg,color-mix(in srgb,var(--seed) 90%,#fff),var(--seed) 62%,color-mix(in srgb,var(--seed) 90%,#000));
+    border:1px solid color-mix(in srgb,var(--seed) 55%,rgba(255,255,255,.80));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.60),0 8px 18px -9px color-mix(in srgb,var(--seed) 70%,transparent)}
+  .btn.ghost{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.80);
+    -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95)}
+  .detail-in{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.70);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .row{border-bottom-color:rgba(100,116,139,.16)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .topbar{background:rgba(34,54,95,.97)}
+    .side,.panel,.metric,.tool-card,.pf-proj,.search,select.sel,.chip:not(.on){background:rgba(255,255,255,.95)}
+  }
+  html[data-theme="dark"] body{background:
+    radial-gradient(720px 460px at 12% -6%,color-mix(in srgb,var(--seed) 26%,transparent),transparent 65%),
+    radial-gradient(640px 420px at 92% 4%,rgba(124,58,237,.20),transparent 65%),
+    radial-gradient(560px 520px at 55% 108%,rgba(14,165,183,.16),transparent 65%),
+    var(--bg);background-attachment:fixed}
+  html[data-theme="dark"] .topbar{
+    background:linear-gradient(180deg,rgba(30,45,80,.80),rgba(20,32,60,.74) 55%,rgba(24,38,68,.78));
+    border-bottom-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .side,html[data-theme="dark"] .panel,html[data-theme="dark"] .metric,
+  html[data-theme="dark"] .tool-card,html[data-theme="dark"] .pf-proj,html[data-theme="dark"] .search,
+  html[data-theme="dark"] select.sel,html[data-theme="dark"] .chip:not(.on){
+    background:linear-gradient(180deg,rgba(46,58,78,.62),rgba(26,32,41,.55) 55%,rgba(34,44,62,.60));
+    border-color:rgba(255,255,255,.16);
+    box-shadow:0 14px 34px -16px rgba(0,0,0,.70),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.07)}
+  html[data-theme="dark"] .side button:hover{background:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .side .nav-ind{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--seed) 42%,rgba(255,255,255,.14)),color-mix(in srgb,var(--seed) 28%,rgba(255,255,255,.05)));
+    border-color:rgba(255,255,255,.28);
+    box-shadow:inset 3px 0 0 var(--seed),inset 0 1px 0 rgba(255,255,255,.40),
+      0 6px 16px -8px rgba(0,0,0,.65)}
+  html[data-theme="dark"] .btn.ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.20)}
+  html[data-theme="dark"] .detail-in{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .row{border-bottom-color:rgba(255,255,255,.08)}
+}
 </style>
 </head>
 <body class="locked">
