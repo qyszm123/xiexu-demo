@@ -149,6 +149,10 @@ body.locked .login-wrap{display:grid}
 .field{margin-bottom:14px}.field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 14px;font:inherit;font-size:15px;background:#ffffff}
 .field textarea{min-height:74px;resize:vertical}
+.member-pick{display:flex;flex-wrap:wrap;gap:8px}
+.member-opt{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:7px 11px;border:1px solid var(--line);border-radius:999px;font-weight:400!important;cursor:pointer;background:var(--card)}
+.member-opt input{width:auto!important;margin:0;accent-color:var(--seed)}
+.member-opt:has(input:checked){border-color:var(--seed);background:color-mix(in srgb,var(--seed) 10%,var(--card));color:var(--seed);font-weight:600!important}
 .login-btn{width:100%;padding:13px;font-size:16px;border-radius:12px;margin-top:4px}
 .login-err{display:none;background:var(--redbg);color:var(--red);border-radius:10px;padding:9px 13px;font-size:13.5px;margin-bottom:14px}
 .demo-box{margin-top:20px;background:#eff6ff;border:1px dashed #bfdbfe;border-radius:12px;padding:13px 15px;font-size:13.5px;color:var(--muted);line-height:1.9}
@@ -1255,21 +1259,44 @@ function detailView(){
   <h2>动态</h2>
   <div class="panel timeline">${dynamics.map(d=>`<div class="ev"><span class="dot2"></span><span>${esc(d.text)}</span><span class="when">${d.when}</span></div>`).join("")}</div>`;
 }
-const ALL_MEMBERS=["李想","刘子轩","陈思雨","赵一鸣"];
+const ALL_MEMBERS=["李想","刘子轩","陈思雨","赵一鸣","王浩然","王泽远","周粤正","张博文","孙浩"];
+function memberOptions(selected="",emptyLabel=""){
+  const opts=[];
+  if(emptyLabel!==null)opts.push(`<option value="" ${!selected?"selected":""}>${esc(emptyLabel)}</option>`);
+  for(const m of ALL_MEMBERS)opts.push(`<option value="${esc(m)}" ${m===selected?"selected":""}>${esc(getProfile(m).nick)}${m===userName?"（我）":""}</option>`);
+  if(selected&&!ALL_MEMBERS.includes(selected))opts.push(`<option value="${esc(selected)}" selected>${esc(selected)}</option>`);
+  return opts.join("");
+}
+function memberSelect(lab,id,selected="",emptyLabel="不指定"){
+  return `<div class="field"><label id="lab-${id}">${lab}</label><select id="f-${id}">${memberOptions(selected,emptyLabel)}</select></div>`;
+}
+function memberChecks(selected=[]){
+  return `<div class="field"><label>参与成员</label><div class="member-pick">${ALL_MEMBERS.map(m=>`<label class="member-opt"><input type="checkbox" class="f-member" value="${esc(m)}" ${selected.includes(m)?"checked":""}><span>${esc(getProfile(m).nick)}</span></label>`).join("")}</div></div>`;
+}
+function syncTaskWhoLabel(){
+  const mode=document.getElementById("f-mode"),lab=document.getElementById("lab-who"),sel=document.getElementById("f-who");
+  if(!mode||!lab||!sel)return;
+  const plaza=mode.value==="plaza";
+  lab.textContent=plaza?"建议执行人":"执行人";
+  const empty=sel.querySelector('option[value=""]');
+  if(empty)empty.textContent=plaza?"不指定，谁有空谁认领":"不指定（默认我）";
+}
 function field(lab,id,val="",type="text",ph=""){return `<div class="field"><label>${lab}</label><input id="f-${id}" type="${type}" value="${esc(val)}" placeholder="${ph}"></div>`;}
 function openForm(kind,proj=""){
   const p=projects.find(x=>x.name===proj);
   let title="",body="";
   if(kind==="project"){title="新建项目";body=field("项目名称","name")+`<div class="field"><label>目标</label><textarea id="f-goal" placeholder="一句话"></textarea></div>`
-    +field("负责人","lead",LEAD)+field("截止日期","due","","text","如 2 月 6 日")
-    +`<div class="field"><label>成员</label>${ALL_MEMBERS.map(m=>`<label style="font-weight:400;display:inline-flex;gap:5px;margin-right:14px"><input type="checkbox" class="f-member" value="${m}" style="width:auto">${m}</label>`).join("")}</div>`;}
-  if(kind==="edit"){title="编辑项目";body=field("项目名称","name",p.name)+`<div class="field"><label>目标</label><textarea id="f-goal">${esc(p.goal||"")}</textarea></div>`+field("截止日期","due",p.due)
-    +`<div class="field"><label>成员</label>${ALL_MEMBERS.map(m=>`<label style="font-weight:400;display:inline-flex;gap:5px;margin-right:14px"><input type="checkbox" class="f-member" value="${m}" ${p.members.includes(m)?"checked":""} style="width:auto">${m}</label>`).join("")}</div>`;}
+    +memberSelect("负责人","lead",LEAD,null)+field("截止日期","due","","text","如 2 月 6 日")
+    +memberChecks([ME]);}
+  if(kind==="edit"){title="编辑项目";body=field("项目名称","name",p.name)+`<div class="field"><label>目标</label><textarea id="f-goal">${esc(p.goal||"")}</textarea></div>`
+    +memberSelect("负责人","lead",p.lead,null)+field("截止日期","due",p.due)
+    +memberChecks(p.members);}
   if(kind==="task"||kind==="node"){title=kind==="task"?"发布任务":"添加节点";
     body=field(kind==="task"?"任务名称":"节点名称","name")+`<div class="field"><label>说明</label><textarea id="f-desc" placeholder="要做什么"></textarea></div>`
     +`<div class="field"><label>验收标准</label><textarea id="f-std" placeholder="什么样算过"></textarea></div>`
-    +field("执行人","who","","text","如 李想")+field("截止日期","due","","text","如 周五 17:00")
-    +(kind==="task"?`<div class="field"><label>发布方式</label><select id="f-mode"><option value="plaza">发到广场，谁有空谁认领</option><option value="assign">直接指派</option></select></div>`:"");}
+    +(kind==="task"?`<div class="field"><label>发布方式</label><select id="f-mode" onchange="syncTaskWhoLabel()"><option value="plaza">发到广场，谁有空谁认领</option><option value="assign">直接指派</option></select></div>`:"")
+    +memberSelect(kind==="task"?"建议执行人":"执行人","who","",kind==="task"?"不指定，谁有空谁认领":"不指定（默认我）")
+    +field("截止日期","due","","text","如 周五 17:00");}
   $("#modal").innerHTML=`<h2>${title}</h2><form id="modal-form"><div class="modal-scroll">${body}</div>
     <div class="acts"><button type="button" class="btn ghost" onclick="closeForm()">取消</button>
     <button type="submit" class="btn">保存</button></div></form>`;
@@ -1283,11 +1310,11 @@ function saveForm(kind,proj){
   if(kind==="project"){const name=fv("name");if(!name)return toast("项目名还没填");
     projects.unshift({name,goal:fv("goal"),lead:fv("lead")||LEAD,due:fv("due")||"待定",members:[...document.querySelectorAll(".f-member:checked")].map(x=>x.value),mine:true,status:"进行中"});
     dynamics.unshift({text:userName+" 新建项目「"+name+"」",when:"刚刚"});closeForm();toast("建好了");render();return;}
-  if(kind==="edit"){const p=projects.find(x=>x.name===proj);const old=p.name;p.name=fv("name")||p.name;p.goal=fv("goal");p.due=fv("due")||p.due;
+  if(kind==="edit"){const p=projects.find(x=>x.name===proj);const old=p.name;p.name=fv("name")||p.name;p.goal=fv("goal");p.lead=fv("lead")||p.lead;p.due=fv("due")||p.due;
     p.members=[...document.querySelectorAll(".f-member:checked")].map(x=>x.value);
     nodes.forEach(n=>{if(n.proj===old)n.proj=p.name;});detailProj=p.name;closeForm();toast("改好了");render();return;}
   const name=fv("name");if(!name)return toast("先填名称");
-  if(kind==="task"&&fv("mode")==="plaza"){plaza.unshift({id:"p"+Date.now(),proj,title:name,due:fv("due")||"待定",rel:"刚发布",suggest:fv("who")?("适合："+fv("who")):"适合：有空的",std:fv("std")||"照说明交。"});
+  if(kind==="task"&&fv("mode")==="plaza"){plaza.unshift({id:"p"+Date.now(),proj,title:name,due:fv("due")||"待定",rel:"刚发布",suggest:fv("who")?("建议："+fv("who")):"适合：有空的",std:fv("std")||"照说明交。"});
     dynamics.unshift({text:userName+" 把「"+name+"」发到广场",when:"刚刚"});closeForm();toast("发到广场了");render();return;}
   nodes.unshift({id:"n"+Date.now(),proj,title:name,who:fv("who")||ME,due:fv("due")||"待定",rel:"待确认",relCls:"",st:"todo",src:"直接指派",
     next:"交了等审核",desc:fv("desc"),std:fv("std")||"对照说明交付。",rec:"还没交",link:"",score:null});
@@ -1370,7 +1397,7 @@ function progressView(){
   const mine=nodes.filter(n=>n.who===who), ok=mine.filter(n=>n.st==="ok");
   const history=mine.filter(n=>n.st==="ok");
   return `<h1>个人进度</h1>
-  ${role==="lead"?`<div class="tools"><span style="color:var(--muted);font-size:14px">成员</span>${[LEAD,...ALL_MEMBERS].map(m=>`<button class="chip ${who===m?"on":""}" onclick="progressWho=${jsq(m)};render()">${esc(m)}</button>`).join("")}</div>`:""}
+  ${role==="lead"?`<div class="tools"><span style="color:var(--muted);font-size:14px">成员</span>${[LEAD,...ALL_MEMBERS.filter(m=>m!==LEAD)].map(m=>`<button class="chip ${who===m?"on":""}" onclick="progressWho=${jsq(m)};render()">${esc(m)}</button>`).join("")}</div>`:""}
   <div class="metrics">${metric(ok.length,"已通过","go('projects')")}${metric(mine.filter(n=>n.st==="wait").length,"等审核","go('projects')","wait")}${metric(mine.filter(n=>n.st!=="ok"&&n.st!=="wait").length,"进行中","go('home')")}${metric(ok.length?"92":"—","均分","go('projects')")}</div>
   <h2>我的节点</h2>
   <div class="panel">${mine.length?mine.map(n=>nodeRow(n)).join(""):`<div class="empty"><div class="big">还没有</div><button class="btn" onclick="go('plaza')">去任务广场</button></div>`}</div>
