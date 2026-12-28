@@ -312,7 +312,7 @@ body.arranging .mod-bar{display:flex}
 .guide-acts .skip{margin-right:auto;color:var(--muted);font-size:14px;padding:8px 4px}
 .guide-acts .btn{padding:11px 24px}
 .edition-tag{font-size:12.5px;font-weight:700;color:var(--seed);background:color-mix(in srgb,var(--seed) 11%,#fff);border-radius:999px;padding:4px 12px}
-body.edition-focus .side .grp,body.edition-focus .side .seed-row{display:none}
+body.edition-focus .side .grp{display:none}
 @media(max-width:820px){.edition-grid{grid-template-columns:minmax(0,1fr)}.guide-card{padding:24px 20px 20px}.guide-acts .btn{flex:1}}
 @media (prefers-reduced-motion:reduce){.guide-card{animation:none}}
 
@@ -396,7 +396,6 @@ h2{font-size:16px;margin:26px 0 10px}
 
 .metric b{display:block}
 .next::before{content:""}
-.side .seed-dot{border-radius:50%}
 
 /* 设置：字号 / 深浅色 */
 :root{--fs:1}
@@ -1710,7 +1709,7 @@ function settingsView(){
  <div class="panel">
  ${segRow("字号","看不清就调大","fs",[[0.9,"小"],[1,"标准"],[1.12,"大"],[1.25,"特大"]])}
  ${segRow("主题","晚上可以用深色","theme",[["light","浅色"],["auto","跟随系统"],["dark","深色"]])}
- <div class="set-row"><div class="lab"><b>颜色</b><span>按钮和标签的颜色</span></div>${seedRow()}</div>
+ <div class="set-row"><div class="lab"><b>主题色</b><span>按钮和标签的颜色</span></div>${seedRow()}</div>
  <div class="set-row"><div class="lab"><b>首页顺序</b><span>模块排前面还是后面，露不露</span></div>
  <button class="btn ghost" onclick="view='home';document.body.classList.add('arranging');render()">去排一下</button></div>
  <div class="set-row"><div class="lab"><b>新手引导</b><span>重新认一遍各个入口</span></div>
@@ -1738,8 +1737,7 @@ function toolsView(){
  <h2>版式</h2>
  <div class="edition-grid">${Object.entries(EDITIONS).map(([k,e])=>`
   <button class="edition-card ${getEdition()===k?"on":""}" onclick="setEdition(${jsq(k)})" aria-pressed="${getEdition()===k}">
-   <b>${e.name}${getEdition()===k?" · 当前":""}</b><span>${e.desc}</span><em>${e.who}</em></button>`).join("")}</div>
- <h2>主题色</h2><div class="panel" style="padding:18px">${seedRow()}</div>`;
+   <b>${e.name}${getEdition()===k?" · 当前":""}</b><span>${e.desc}</span><em>${e.who}</em></button>`).join("")}</div>`;
 }
 function remindView(){
   const list=reminds.filter(r=>remindFilter==="all"||!r.read);
@@ -1808,8 +1806,7 @@ function countUp(){
 }
 function render(opts={}){
   const animateNav=!!opts.animate;
-  $("#side").innerHTML=navHTML().replace(/(<button[^>]*onclick="go\('tools'\)">)/,'$1')
-    +`<div class="grp">主题色</div><div style="padding:4px 12px 10px">${seedRow()}</div>`;
+  $("#side").innerHTML=navHTML();
   $("#bottomnav").innerHTML=navHTML();
   const b=$("#bell-badge");b.textContent=unread();b.style.display=unread()?"grid":"none";
   const _pf=userName?getProfile(userName):null;
